@@ -1,0 +1,87 @@
+.aos-ghost-card {
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  padding: 16px;
+  margin: 12px 0;
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+.aos-ghost-kind {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.aos-ghost-card p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.aos-ghost-gallery {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.aos-ghost-gallery img {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.aos-ghost-card audio,
+.aos-ghost-card video {
+  display: block;
+  max-width: 100%;
+  margin: 12px 0;
+}
+.aos-ghost-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.aos-ghost-card button,
+.aos-ghost-form button,
+.aos-ghost-assets button {
+  min-height: 44px;
+}
+.aos-ghost-form .setting-item {
+  align-items: flex-start;
+  gap: 12px;
+}
+.aos-ghost-form .setting-item-control {
+  min-width: 45%;
+}
+.aos-ghost-form textarea,
+.aos-ghost-form input[type="text"] {
+  width: 100%;
+}
+.aos-ghost-form details textarea {
+  width: 100%;
+  font-family: var(--font-monospace);
+  font-size: var(--font-smaller);
+}
+.aos-ghost-assets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 45vh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.aos-ghost-gallery-edit {
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-bottom: 8px;
+}
+@media (max-width: 600px) {
+  .aos-ghost-form .setting-item {
+    display: flex;
+    flex-direction: column;
+  }
+  .aos-ghost-form .setting-item-control {
+    width: 100%;
+  }
+  .aos-ghost-form .setting-item-info {
+    width: 100%;
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "id": "post-651a1b2c3d4e5f60718293a4",
+    "type": "article",
+    "title": "Beispielartikel",
+    "status": "entwurf",
+    "ghost_id": "651a1b2c3d4e5f60718293a4",
+    "ghost_slug": "beispielartikel",
+    "ghost_status": "draft",
+    "ghost_updated_at": "2026-12-03T10:00:00.000Z",
+    "publication_url": "https://example.org",
+    "ghost_format": 2,
+    "slug": "beispielartikel",
+    "visibility": "paid",
+    "ghost_tags": [
+      "Beispiel"
+    ],
+    "ghost_tiers": []
+  },
+  "body": "<!-- ghost:0 -->\nEin Absatz mit **fettem** Text und [einem Link](https://example.org).\n<!-- /ghost -->\n\n<!-- ghost:1 -->\n## Eine Überschrift\n<!-- /ghost -->\n\n<!-- ghost:2 -->\n```ghost-card\n{\n  \"type\": \"callout\",\n  \"version\": 1,\n  \"calloutText\": \"Dieser Hinweiskasten ist eine native Ghost-Karte und bleibt beim Speichern erhalten.\",\n  \"calloutEmoji\": \"💡\",\n  \"backgroundColor\": \"blue\"\n}\n```\n<!-- /ghost -->\n\n<!-- ghost:3 -->\n```ghost-card\n{\n  \"type\": \"image\",\n  \"version\": 1,\n  \"src\": \"https://example.org/bild.jpg\",\n  \"alt\": \"Beispielbild\",\n  \"caption\": \"Bildunterschrift\",\n  \"cardWidth\": \"regular\",\n  \"width\": null,\n  \"height\": null,\n  \"href\": \"\",\n  \"title\": \"\"\n}\n```\n<!-- /ghost -->\n\n<!-- ghost:4 -->\n```ghost-card\n{\n  \"type\": \"paywall\",\n  \"version\": 1\n}\n```\n<!-- /ghost -->\n\n<!-- ghost:5 -->\nAb hier ist der Inhalt Mitgliedern vorbehalten.\n<!-- /ghost -->\n",
+  "source": {
+    "post": {
+      "id": "651a1b2c3d4e5f60718293a4",
+      "title": "Beispielartikel",
+      "url": "https://example.org/p/0f1e2d3c-4b5a-4968-8777-66554433aabb/",
+      "slug": "beispielartikel",
+      "status": "draft",
+      "updated_at": "2026-12-03T10:00:00.000Z",
+      "visibility": "paid",
+      "tags": [
+        {
+          "id": "651a1b2c3d4e5f60718293a5",
+          "name": "Beispiel"
+        }
+      ],
+      "tiers": [],
+      "lexical": "{\"root\":{\"type\":\"root\",\"version\":1,\"direction\":null,\"children\":[{\"type\":\"paragraph\",\"version\":1,\"children\":[{\"type\":\"text\",\"version\":1,\"text\":\"Ein Absatz mit \",\"format\":0},{\"type\":\"text\",\"version\":1,\"text\":\"fettem\",\"format\":1},{\"type\":\"text\",\"version\":1,\"text\":\" Text und \",\"format\":0},{\"type\":\"link\",\"version\":1,\"url\":\"https://example.org\",\"children\":[{\"type\":\"text\",\"version\":1,\"text\":\"einem Link\",\"format\":0}]},{\"type\":\"text\",\"version\":1,\"text\":\".\",\"format\":0}]},{\"type\":\"heading\",\"version\":1,\"tag\":\"h2\",\"children\":[{\"type\":\"text\",\"version\":1,\"text\":\"Eine Überschrift\",\"format\":0}]},{\"type\":\"callout\",\"version\":1,\"calloutText\":\"Dieser Hinweiskasten ist eine native Ghost-Karte und bleibt beim Speichern erhalten.\",\"calloutEmoji\":\"💡\",\"backgroundColor\":\"blue\"},{\"type\":\"image\",\"version\":1,\"src\":\"https://example.org/bild.jpg\",\"alt\":\"Beispielbild\",\"caption\":\"Bildunterschrift\",\"cardWidth\":\"regular\",\"width\":null,\"height\":null,\"href\":\"\",\"title\":\"\"},{\"type\":\"paywall\",\"version\":1},{\"type\":\"markdown\",\"version\":1,\"markdown\":\"Ab hier ist der Inhalt Mitgliedern vorbehalten.\"}]}}"
+    },
+    "blocks": {
+      "0": {
+        "text": "Ein Absatz mit **fettem** Text und [einem Link](https://example.org).",
+        "node": {
+          "type": "paragraph",
+          "version": 1,
+          "children": [
+            {
+              "type": "text",
+              "version": 1,
+              "text": "Ein Absatz mit ",
+              "format": 0
+            },
+            {
+              "type": "text",
+              "version": 1,
+              "text": "fettem",
+              "format": 1
+            },
+            {
+              "type": "text",
+              "version": 1,
+              "text": " Text und ",
+              "format": 0
+            },
+            {
+              "type": "link",
+              "version": 1,
+              "url": "https://example.org",
+              "children": [
+                {
+                  "type": "text",
+                  "version": 1,
+                  "text": "einem Link",
+                  "format": 0
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "version": 1,
+              "text": ".",
+              "format": 0
+            }
+          ]
+        },
+        "protected": false
+      },
+      "1": {
+        "text": "## Eine Überschrift",
+        "node": {
+          "type": "heading",
+          "version": 1,
+          "tag": "h2",
+          "children": [
+            {
+              "type": "text",
+              "version": 1,
+              "text": "Eine Überschrift",
+              "format": 0
+            }
+          ]
+        },
+        "protected": false
+      },
+      "2": {
+        "text": "```ghost-card\n{\n  \"type\": \"callout\",\n  \"version\": 1,\n  \"calloutText\": \"Dieser Hinweiskasten ist eine native Ghost-Karte und bleibt beim Speichern erhalten.\",\n  \"calloutEmoji\": \"💡\",\n  \"backgroundColor\": \"blue\"\n}\n```",
+        "node": {
+          "type": "callout",
+          "version": 1,
+          "calloutText": "Dieser Hinweiskasten ist eine native Ghost-Karte und bleibt beim Speichern erhalten.",
+          "calloutEmoji": "💡",
+          "backgroundColor": "blue"
+        },
+        "protected": true
+      },
+      "3": {
+        "text": "```ghost-card\n{\n  \"type\": \"image\",\n  \"version\": 1,\n  \"src\": \"https://example.org/bild.jpg\",\n  \"alt\": \"Beispielbild\",\n  \"caption\": \"Bildunterschrift\",\n  \"cardWidth\": \"regular\",\n  \"width\": null,\n  \"height\": null,\n  \"href\": \"\",\n  \"title\": \"\"\n}\n```",
+        "node": {
+          "type": "image",
+          "version": 1,
+          "src": "https://example.org/bild.jpg",
+          "alt": "Beispielbild",
+          "caption": "Bildunterschrift",
+          "cardWidth": "regular",
+          "width": null,
+          "height": null,
+          "href": "",
+          "title": ""
+        },
+        "protected": true
+      },
+      "4": {
+        "text": "```ghost-card\n{\n  \"type\": \"paywall\",\n  \"version\": 1\n}\n```",
+        "node": {
+          "type": "paywall",
+          "version": 1
+        },
+        "protected": true
+      },
+      "5": {
+        "text": "Ab hier ist der Inhalt Mitgliedern vorbehalten.",
+        "node": {
+          "type": "markdown",
+          "version": 1,
+          "markdown": "Ab hier ist der Inhalt Mitgliedern vorbehalten."
+        },
+        "protected": false
+      }
+    }
+  },
+  "links": {}
+}

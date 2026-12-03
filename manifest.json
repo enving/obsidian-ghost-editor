@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-ghost-editor",
+  "name": "Ghost-Redaktion",
+  "version": "0.1.0",
+  "minAppVersion": "1.11.4",
+  "description": "Ghost-Entwürfe mit vollständigen nativen Karten lokal bearbeiten.",
+  "author": "enving",
+  "isDesktopOnly": false
+}
