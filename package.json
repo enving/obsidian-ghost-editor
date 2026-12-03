@@ -1,6 +1,6 @@
 {
   "name": "obsidian-ghost-editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Edit Ghost drafts in Obsidian without losing native cards.",
   "license": "MIT",
   "private": true,

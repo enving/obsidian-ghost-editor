@@ -534,6 +534,17 @@ module.exports = class GhostEditor extends Plugin {
         ).open(),
     });
     this.addCommand({
+      id: "pull-page",
+      name: "Ghost-Seite einlesen",
+      callback: () =>
+        new TextPrompt(
+          this,
+          "Ghost-Seite einlesen",
+          "Page-ID oder Ghost-Editor-Adresse",
+          (x) => this.pull(x, "pages"),
+        ).open(),
+    });
+    this.addCommand({
       id: "save",
       name: "Als Ghost-Entwurf speichern",
       callback: () => this.saveActive().catch(error),
@@ -557,7 +568,8 @@ module.exports = class GhostEditor extends Plugin {
         if (m?.ghost_id)
           window.open(
             this.settings.url.replace(/\/$/, "") +
-              "/ghost/#/editor/post/" +
+              "/ghost/#/editor/" +
+              (m.ghost_resource === "pages" ? "page/" : "post/") +
               m.ghost_id,
           );
       },
@@ -671,16 +683,23 @@ module.exports = class GhostEditor extends Plugin {
       throw Error("Ghost-Anfrage fehlgeschlagen (HTTP " + r.status + ").");
     return r.json;
   }
-  async get(id) {
+  async get(id, resource = "posts") {
+    resource = C.resourceKind(resource);
     return (
       await this.api(
         "GET",
-        "/posts/" + id + "/?formats=lexical,html&include=tags,tiers",
+        "/" + resource + "/" + id + "/?formats=lexical,html&include=tags,tiers",
       )
-    ).posts[0];
+    )[resource][0];
   }
-  async commitImported(file, post, extra = {}, expectedRaw = null) {
-    const d = C.importPost(post);
+  async commitImported(
+    file,
+    post,
+    extra = {},
+    expectedRaw = null,
+    resource = "posts",
+  ) {
+    const d = C.importPost(post, resource);
     d.meta = { ...d.meta, ...extra };
     const raw = join(d.meta, d.body);
     await this.ensure(".redaktion/ghost");
@@ -705,9 +724,10 @@ module.exports = class GhostEditor extends Plugin {
         return raw;
       });
     } else {
-      await this.ensure("Artikel");
+      const folder = resource === "pages" ? "Seiten" : "Artikel";
+      await this.ensure(folder);
       file = await this.app.vault.create(
-        "Artikel/" + safeName(post.title) + "-" + post.id.slice(-6) + ".md",
+        folder + "/" + safeName(post.title) + "-" + post.id.slice(-6) + ".md",
         raw,
       );
     }
@@ -717,14 +737,17 @@ module.exports = class GhostEditor extends Plugin {
     );
     return file;
   }
-  async pull(value) {
+  async pull(value, resource) {
+    resource = C.resourceKind(
+      resource || (/\/editor\/page\//.test(value) ? "pages" : "posts"),
+    );
     const id = String(value).match(/[a-f0-9]{24}/i)?.[0];
     if (!id)
       throw Error("Bitte eine Post-ID oder Ghost-Editor-Adresse angeben.");
     if (this.busy.has(id)) throw Error("Abgleich läuft bereits.");
     this.busy.add(id);
     try {
-      const post = await this.get(id);
+      const post = await this.get(id, resource);
       const existing = this.app.vault
         .getMarkdownFiles()
         .find(
@@ -750,7 +773,13 @@ module.exports = class GhostEditor extends Plugin {
         }
         extra = C.editorialMeta(doc.meta);
       }
-      const f = await this.commitImported(existing, post, extra, expectedRaw);
+      const f = await this.commitImported(
+        existing,
+        post,
+        extra,
+        expectedRaw,
+        resource,
+      );
       void this.app.workspace.getLeaf().openFile(f);
       new Notice("Ghost-Entwurf vollständig eingelesen.");
       return f.path;
@@ -785,7 +814,8 @@ module.exports = class GhostEditor extends Plugin {
     this.busy.add(id);
     try {
       const src = await this.source(doc.meta);
-      C.guardRemote(src, await this.get(id));
+      const resource = C.resourceKind(src.resource);
+      C.guardRemote(src, await this.get(id, resource));
       const payload = C.compile(doc.meta, doc.body, src, (x) =>
         this.resolveLink(x, file),
       );
@@ -799,11 +829,15 @@ module.exports = class GhostEditor extends Plugin {
         throw Error(
           "Artikel wurde während des Uploads geändert. Ghost wurde nicht überschrieben.",
         );
-      C.guardRemote(src, await this.get(id));
-      await this.api("PUT", "/posts/" + id + "/?save_revision=true", {
-        posts: [uploaded],
-      });
-      const saved = await this.get(id);
+      C.guardRemote(src, await this.get(id, resource));
+      await this.api(
+        "PUT",
+        "/" + resource + "/" + id + "/?save_revision=true",
+        {
+          [resource]: [uploaded],
+        },
+      );
+      const saved = await this.get(id, resource);
       if (
         !C.equal(JSON.parse(saved.lexical), JSON.parse(uploaded.lexical)) ||
         saved.status !== "draft" ||
@@ -824,7 +858,7 @@ module.exports = class GhostEditor extends Plugin {
           "Ghost gespeichert, neue lokale Änderung erhalten. Vor nächstem Abgleich Konflikt klären.",
         );
       const extra = C.editorialMeta(doc.meta);
-      await this.commitImported(file, saved, extra, doc.raw);
+      await this.commitImported(file, saved, extra, doc.raw, resource);
       new Notice("Entwurf gespeichert. Alle Karten zurückgelesen.");
       return {
         id,

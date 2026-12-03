@@ -14,7 +14,11 @@ process.stdin.on("end", () => {
       return `[${label || m.title}](${m.publication_url.replace(/\/$/, "")}/${m.ghost_slug}/${key.includes("#") ? "#" + key.split("#")[1] : ""})`;
     };
     console.log(
-      JSON.stringify({ posts: [C.compile(d.meta, d.body, d.source, resolve)] }),
+      JSON.stringify({
+        [C.resourceKind(d.source.resource)]: [
+          C.compile(d.meta, d.body, d.source, resolve),
+        ],
+      }),
     );
   } catch (e) {
     console.error(e.message);

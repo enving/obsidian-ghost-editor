@@ -7,7 +7,7 @@ block in the note, uploads local media and writes the result back as a draft. It
 publishes and never sends a newsletter. The interface is in German.
 
 Ghost-Redaktion ist ein Obsidian-Plugin zum lokalen Bearbeiten von Ghost-Entwürfen.
-Artikeltexte liegen als Markdown-Notizen im Vault, native Ghost-Karten bleiben als
+Beiträge und Seiten liegen als Markdown-Notizen im Vault, native Ghost-Karten bleiben als
 editierbare Blöcke erhalten. Gespeichert wird ausschließlich als Entwurf.
 
 ## Warum verlustfrei
@@ -64,6 +64,7 @@ Plugin-Konfiguration. Auf jedem weiteren Gerät ist er einmal erneut einzutragen
 | Befehl                               | Wirkung                                                                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | **Ghost-Entwurf einlesen**           | Post-ID oder Ghost-Editor-Adresse eingeben; der Entwurf wird als Notiz unter `Artikel/` angelegt oder aktualisiert       |
+| **Ghost-Seite einlesen**             | Page-ID oder Seiten-Editor-Adresse eingeben; die Seite wird als Notiz unter `Seiten/` angelegt oder aktualisiert         |
 | **Neuen Ghost-Entwurf anlegen**      | Legt in Ghost einen leeren Entwurf mit Titel an und liest ihn ein                                                        |
 | **Ghost-Karte einfügen**             | Fügt eine der 20 Karten des Ghost-Kartenmenüs ein                                                                        |
 | **Titelbild und Post-Einstellungen** | Titelbild, Alttext, Bildunterschrift, Excerpt, Sichtbarkeit, Schlagwörter, Mitgliedschaftsstufen, SEO- und Social-Felder |
@@ -113,6 +114,9 @@ Ein Absatz mit **fettem** Text.
 
 - Kennungen und Marker nicht von Hand ändern. Text zwischen den Markern darfst du frei
   bearbeiten; ein veränderter Absatz wird beim Speichern zu einer Markdown-Karte.
+- `ghost_resource` legt fest, ob die Notiz ein Beitrag (`posts`) oder eine Seite (`pages`) ist.
+  Beim Speichern muss es mit der Importbasis übereinstimmen. Notizen ohne dieses Feld
+  gelten als Beitrag; ältere Notizen bleiben damit verwendbar.
 - Eigene Frontmatter-Felder (Herkunft, Begriffe, Relationen) bleiben beim Einlesen und
   Speichern erhalten und werden nicht nach Ghost gesendet.
 - `[[Wikilinks]]` werden beim Speichern in öffentliche Adressen übersetzt, wenn die
@@ -143,14 +147,41 @@ Veröffentlichung gedacht.
   über **Karte entfernen** ausdrücklich entfernt wurde.
 - **Fehlgeschlagene Uploads stoppen den Vorgang.** Der Artikel wird nicht ohne die Datei gespeichert.
 
+## Pages und interaktive HTML-Vorlagen
+
+Seiten laufen durch denselben Konverter, aber über die Ressource `pages` und den
+Admin-Endpunkt `/pages/`. Eine Seiten-Editor-Adresse wird auch vom allgemeinen
+Einlesebefehl erkannt. Beispiel: [`examples/seite-beispiel.md`](examples/seite-beispiel.md).
+
+HTML bleibt vollständig als native HTML-Karte erhalten, einschließlich Skripten, Styles,
+`iframe`/`srcdoc`, Downloadfunktionen und unbekannter Felder. Der Quelltext ist im
+Kartenformular bearbeitbar.
+
+Eine Seite kann mehrere getrennte HTML-Karten enthalten, etwa eine freie Vorschau und eine
+bezahlte Vollversion. Die Zugriffsregeln je Karte (`visibility.web` und `visibility.email`)
+bleiben unabhängig von der Sichtbarkeit der Seite erhalten. Bezahlte Inhalte werden nicht in
+den freien Teil verschoben.
+
+Neue eigenständige HTML-Dateien können als HTML-Karte eingefügt werden. Ein vollständiges
+HTML-Dokument braucht dafür in der Regel einen `iframe`-Wrapper. Einen automatischen
+Website-Import oder eine Dateiüberwachung gibt es nicht.
+
+**HTML wird in Obsidian nicht ausgeführt.** Die lokale Vorschau zeigt HTML-Karten nur als
+Text. Interaktion, Skripte und die Mitgliedervorschau sind erst in Ghost prüfbar. Ob ein
+Gast, ein kostenloses oder ein zahlendes Mitglied eine Karte sieht, zeigt allein die
+Rollenvorschau von Ghost für Entwürfe. Diese Vorschau ersetzt keinen Test mit echten
+Mitgliederkonten oder einem Zahlungsvorgang.
+
 ## CLI-Konverter
 
 `cli.js` enthält dieselbe Umwandlung ohne Obsidian. Es liest ein JSON-Objekt mit `meta`,
 `body`, `source` und optional `links` von der Standardeingabe und schreibt den Ghost-Post
-als JSON:
+als JSON. Die Ausgabe benutzt die Hülle `posts` oder `pages`, je nach Ressource der
+Importbasis:
 
 ```sh
 node cli.js < examples/cli-eingabe.json
+node cli.js < examples/cli-seite-eingabe.json
 ```
 
 `links` ordnet Wikilink-Zielen `{ ghost_slug, ghost_status, title, publication_url }` zu.
@@ -160,7 +191,10 @@ Mit `allowDrafts: true` dürfen Ziele auch Entwürfe sein.
 
 - **Keine Veröffentlichung.** Veröffentlichen und Newsletter-Versand erfolgen in Ghost.
 - **Keine Live-Vorschau.** Die Kartendarstellung in Obsidian ist eine grobe Ansicht ohne
-  Skripte oder Formulare. Interaktion und Zugangsvorschau zeigt erst der Ghost-Editor.
+  Skripte oder Formulare. HTML-Karten werden nicht ausgeführt. Interaktion und
+  Zugangsvorschau zeigt erst der Ghost-Editor.
+- **Keine Mitgliederverwaltung.** Das Plugin erhält Zugriffsregeln je Karte, legt aber
+  keine Mitglieder oder Mitgliedschaftsstufen an und prüft keine Zahlungen.
 - **Deutsche Oberfläche.** Beschriftungen, Meldungen und Formulare sind nur auf Deutsch.
 - **Mobile nicht getestet.** Das Plugin nutzt APIs, die Obsidian auch auf Mobilgeräten
   bereitstellt; ein Lauf auf iPhone oder iPad ist bisher nicht nachgewiesen.
@@ -175,7 +209,7 @@ Mit `allowDrafts: true` dürfen Ziele auch Entwürfe sein.
 ```sh
 npm install
 npm run build      # dist/main.js aus main.js und core.js bündeln
-npm test           # Konverter: 10 Tests
+npm test           # Konverter: 11 Tests
 npm run test:install
 npm run format:check
 ```

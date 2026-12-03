@@ -228,3 +228,47 @@ test("custom provenance and ontology fields survive refresh without stale Ghost 
   assert.equal(refreshed.id, "stable-editorial-id");
   assert.equal(refreshed.ghost_removed_blocks, undefined);
 });
+
+test("Pages retain complex HTML, scripts and paid-card visibility byte-exact", () => {
+  const p = fixture();
+  const publicHtml =
+    '<div><iframe sandbox="allow-scripts allow-downloads" srcdoc="&lt;button onclick=&quot;run()&quot;&gt;Öffnen&lt;/button&gt;"></iframe><script>window.test = "ä\\n";</script></div>';
+  const protectedHtml =
+    '<script>function download(){return new Blob(["# Agentenkarte"]);}</script><button onclick="download()">Datei</button>';
+  const visibility = {
+    web: { nonMember: false, memberSegment: "status:-free" },
+    email: { memberSegment: "status:-free" },
+  };
+  p.lexical = JSON.stringify({
+    root: {
+      type: "root",
+      version: 1,
+      children: [
+        { type: "html", version: 1, html: publicHtml },
+        { type: "html", version: 1, html: protectedHtml, visibility },
+      ],
+    },
+  });
+  const d = C.importPost(p, "pages");
+  assert.equal(d.meta.type, "page");
+  assert.equal(d.meta.ghost_resource, "pages");
+  assert.deepEqual(
+    JSON.parse(C.compile(d.meta, d.body, d.source).lexical),
+    JSON.parse(p.lexical),
+  );
+  const blocks = C.documentBlocks(d.body),
+    n = blocks[1].node;
+  n.html += "\n<!-- bewusste Änderung -->";
+  const body = C.replaceBlock(d.body, blocks[1].id, C.cardText(n));
+  const out = JSON.parse(C.compile(d.meta, body, d.source).lexical).root
+    .children;
+  assert.equal(out[0].html, publicHtml);
+  assert.equal(out[1].html, protectedHtml + "\n<!-- bewusste Änderung -->");
+  assert.deepEqual(out[1].visibility, visibility);
+  assert.throws(
+    () => C.compile({ ...d.meta, ghost_resource: "posts" }, body, d.source),
+    /Importbasis/,
+  );
+  assert.throws(() => C.resourceKind("../settings"), /Ungültiger/);
+  assert.equal(C.resourceKind(), "posts");
+});

@@ -267,7 +267,13 @@ function plain(n) {
     return "> " + inline(n).replace(/\n/g, "\n> ");
   return null;
 }
-function importPost(post) {
+function resourceKind(value = "posts") {
+  if (!["posts", "pages"].includes(value))
+    throw Error("Ungültiger Ghost-Inhaltstyp");
+  return value;
+}
+function importPost(post, resource = "posts") {
+  resource = resourceKind(resource);
   const root = JSON.parse(post.lexical).root;
   if (!Array.isArray(root.children)) throw Error("Ghost-Inhalt fehlt");
   const source = { post: copy(post), blocks: {} };
@@ -282,9 +288,10 @@ function importPost(post) {
     };
     chunks.push(`<!-- ghost:${i} -->\n${value}\n<!-- /ghost -->`);
   });
+  source.resource = resource;
   const meta = {
-    id: "post-" + post.id,
-    type: "article",
+    id: (resource === "pages" ? "page-" : "post-") + post.id,
+    type: resource === "pages" ? "page" : "article",
     title: post.title,
     status: "entwurf",
     ghost_id: post.id,
@@ -293,6 +300,7 @@ function importPost(post) {
     ghost_updated_at: post.updated_at,
     publication_url: new URL(post.url).origin,
     ghost_format: 2,
+    ghost_resource: resource,
   };
   for (const field of META) if (field in post) meta[field] = copy(post[field]);
   meta.ghost_tags = (post.tags || []).map((t) => t.name || t.slug);
@@ -311,6 +319,7 @@ function editorialMeta(meta) {
     "ghost_updated_at",
     "publication_url",
     "ghost_format",
+    "ghost_resource",
     "ghost_tags",
     "ghost_tiers",
     "ghost_removed_blocks",
@@ -356,7 +365,8 @@ function compile(meta, body, source, resolve) {
     throw Error("Nur Ghost-Entwürfe können gespeichert werden.");
   if (
     meta.ghost_id !== source.post.id ||
-    meta.ghost_updated_at !== source.post.updated_at
+    meta.ghost_updated_at !== source.post.updated_at ||
+    resourceKind(meta.ghost_resource) !== resourceKind(source.resource)
   )
     throw Error("Importbasis stimmt nicht mit der Arbeitsfassung überein.");
   const nodes = [],
@@ -493,6 +503,7 @@ async function uploadAssets(post, upload) {
 }
 module.exports = {
   META,
+  resourceKind,
   LABELS,
   ASSETS,
   copy,
